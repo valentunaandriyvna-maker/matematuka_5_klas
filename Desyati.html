@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Десяткові дроби: Десяті — Тренажер (5 клас)</title>
+    <!-- Підключення Tailwind CSS для сучасного адаптивного інтерфейсу -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифтів Nunito та Inter для зручного читання цифр і тексту -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Nunito', sans-serif;
+        }
+        /* Відображення звичайного дробу як у підручнику */
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.1;
+            margin: 0 4px;
+        }
+        .math-fraction .num {
+            border-bottom: 2.5px solid currentColor;
+            padding: 0 6px 2px 6px;
+        }
+        .math-fraction .den {
+            padding: 2px 6px 0 6px;
+        }
+        /* Анімації для карток та зворотного зв'язку */
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+        /* Клітинка смужки десятих */
+        .tenth-cell {
+            transition: background-color 0.12s ease, transform 0.1s ease;
+        }
+        .tenth-cell:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Верхня панель навігації -->
+    <header class="bg-white border-b border-slate-200 shadow-xs sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип та назва -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center text-white font-display font-black text-xl shadow-md">
+                    0,1
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-slate-800 leading-tight">Десяткові дроби: Десяті</h1>
+                    <p class="text-xs text-slate-500 font-medium">Математика • 5 клас • Інтерактивний тренажер</p>
+                </div>
+            </div>
+
+            <!-- Статистика та керування -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Лічильник зірочок / балів -->
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Зароблені зірочки">
+                    <span class="text-base">⭐</span>
+                    <span id="stars-count" class="font-display font-extrabold text-amber-700 text-sm sm:text-base">0</span>
+                </div>
+
+                <!-- Серія правильних відповідей -->
+                <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5" title="Серія правильних відповідей поспіль">
+                    <span class="text-base">🔥</span>
+                    <span id="streak-count" class="font-display font-extrabold text-emerald-700 text-sm sm:text-base">0</span>
+                </div>
+
+                <!-- Кнопка звуку -->
+                <button onclick="toggleSound()" id="btn-sound" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="Увімкнути / вимкнути звук">
+                    <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <svg id="icon-sound-off" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                    </svg>
+                </button>
+
+                <!-- Кнопка пам'ятки -->
+                <button onclick="toggleTheoryModal()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span class="hidden sm:inline">Пам'ятка</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Меню вибору розділу (вкладки) -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto" id="mode-tabs">
+            <!-- Вкладки генеруються через JS -->
+        </div>
+    </nav>
+
+    <!-- Основна робоча область -->
+    <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-6 flex flex-col justify-center">
+        
+        <!-- Картка поточного завдання -->
+        <div id="task-card" class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-8 animate-pop">
+            
+            <!-- Верхній рядок картки: тема та прогрес -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span id="mode-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700">
+                        Розділ 1
+                    </span>
+                    <span id="task-counter" class="text-xs font-semibold text-slate-400">Завдання #1</span>
+                </div>
+                <button onclick="showHint()" id="btn-hint" class="text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                    <span>💡 Підказка</span>
+                </button>
+            </div>
+
+            <!-- Текст умови завдання -->
+            <h2 id="question-title" class="font-display font-extrabold text-xl sm:text-2xl text-slate-800 text-center mb-6 leading-snug">
+                Завантаження завдання...
+            </h2>
+
+            <!-- Динамічна зона завдання (малюнки, координатний промінь, дроби, поля вводу) -->
+            <div id="question-body" class="my-4 flex flex-col items-center justify-center">
+                <!-- Контент генерується JS -->
+            </div>
+
+            <!-- Зона підказки (прихована за замовчуванням) -->
+            <div id="hint-box" class="hidden mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center animate-pop">
+                <!-- Текст підказки -->
+            </div>
+
+            <!-- Зона зворотного зв'язку (Правильно / Помилка) -->
+            <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl text-center animate-pop">
+                <p id="feedback-title" class="font-display font-extrabold text-lg mb-1"></p>
+                <p id="feedback-text" class="text-sm"></p>
+            </div>
+
+            <!-- Вбудована зручна цифрова клавіатура для планшетів та смартфонів -->
+            <div id="virtual-numpad" class="hidden mt-5 max-w-xs mx-auto">
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="numpadPress('1')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">1</button>
+                    <button type="button" onclick="numpadPress('2')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">2</button>
+                    <button type="button" onclick="numpadPress('3')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">3</button>
+                    <button type="button" onclick="numpadPress('4')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">4</button>
+                    <button type="button" onclick="numpadPress('5')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">5</button>
+                    <button type="button" onclick="numpadPress('6')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">6</button>
+                    <button type="button" onclick="numpadPress('7')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">7</button>
+                    <button type="button" onclick="numpadPress('8')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">8</button>
+                    <button type="button" onclick="numpadPress('9')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">9</button>
+                    <button type="button" onclick="numpadPress('0')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 font-display font-bold text-lg text-slate-800 transition">0</button>
+                    <button type="button" onclick="numpadPress(',')" class="py-2.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 active:bg-indigo-300 font-display font-black text-xl text-indigo-700 transition">,</button>
+                    <button type="button" onclick="numpadBackspace()" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:bg-rose-200 font-bold text-base text-rose-600 transition" title="Стерти">⌫</button>
+                </div>
+            </div>
+
+            <!-- Кнопки дії (Перевірити / Наступне завдання) -->
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button id="btn-submit" onclick="checkCurrentAnswer()" class="w-full sm:w-auto min-w-[200px] py-3.5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-display font-extrabold text-base sm:text-lg shadow-md hover:shadow-lg transform active:scale-95 transition">
+                    Перевірити відповідь
+                </button>
+                <button id="btn-next" onclick="nextTask()" class="hidden w-full sm:w-auto min-w-[200px] py-3.5 px-8 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-extrabold text-base sm:text-lg shadow-md hover:shadow-lg transform active:scale-95 transition">
+                    Наступне завдання →
+                </button>
+            </div>
+        </div>
+
+        <!-- Картка результатів підсумкового тесту (прихована, показується після 10 питань тесту) -->
+        <div id="quiz-summary-card" class="hidden bg-white rounded-3xl shadow-md border border-slate-200 p-6 sm:p-8 text-center animate-pop">
+            <div class="w-20 h-20 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner">
+                🏆
+            </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-800 mb-2">Підсумковий тест завершено!</h2>
+            <p class="text-slate-500 text-sm mb-6">Ти перевірив свої знання з теми «Десяткові дроби: Десяті»</p>
+
+            <!-- Блок з балами -->
+            <div class="grid grid-cols-2 gap-3 max-w-md mx-auto mb-6">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-indigo-500 mb-1">Правильних відповідей</div>
+                    <div id="quiz-score-raw" class="font-display font-black text-3xl text-indigo-700">9 / 10</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-emerald-600 mb-1">Орієнтовна оцінка</div>
+                    <div id="quiz-grade-12" class="font-display font-black text-3xl text-emerald-700">11 балів</div>
+                </div>
+            </div>
+
+            <!-- Поле для імені учня (для зручного скріншоту в Classroom / Padlet) -->
+            <div class="max-w-md mx-auto mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Підписати картку результату (для вчителя):</label>
+                <input type="text" id="student-name-input" placeholder="Введи своє ім'я та прізвище (5 клас)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-center font-semibold text-slate-800 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Розбір помилок -->
+            <div id="quiz-review-list" class="max-w-lg mx-auto text-left space-y-2 mb-6"></div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="startQuiz()" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm sm:text-base shadow-md transition">
+                    Пройти тест ще раз ↺
+                </button>
+                <button onclick="switchMode('visual')" class="px-6 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-sm sm:text-base transition">
+                    До тренувальних вправ
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Модальне вікно Пам'ятки (Теорія для 5 класу) -->
+    <div id="theory-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
+                <h3 class="font-display font-extrabold text-xl text-slate-800 flex items-center gap-2">
+                    <span>📘</span> Пам'ятка: Десяткові дроби (Десяті)
+                </h3>
+                <button onclick="toggleTheoryModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+                <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                    <p class="font-bold text-indigo-900 mb-1">1. Що таке одна десята?</p>
+                    <p class="text-xs sm:text-sm">Якщо ціле поділити на <b>10 рівних частин</b>, то одна така частина називається <b>однією десятою</b> і записується як <b>0,1</b> (читається: <i>«нуль цілих одна десята»</i>).</p>
+                    <div class="mt-2 bg-white px-3 py-1.5 rounded-xl text-center font-bold text-indigo-700 border border-indigo-100">
+                        <span class="math-fraction"><span class="num">1</span><span class="den">10</span></span> = 0,1 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <span class="math-fraction"><span class="num">7</span><span class="den">10</span></span> = 0,7
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                    <p class="font-bold text-emerald-900 mb-1">2. Ціла та дробова частини</p>
+                    <p class="text-xs sm:text-sm">Кома відділяє <b>цілу частину</b> (зліва) від <b>десятих</b> (справа). Якщо цілої частини немає, перед комою пишемо <b>0</b>.</p>
+                    <div class="mt-2 bg-white px-3 py-1.5 rounded-xl text-center font-bold text-emerald-700 border border-emerald-100">
+                        2 <span class="math-fraction"><span class="num">4</span><span class="den">10</span></span> = 2,4 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <span class="math-fraction"><span class="num">15</span><span class="den">10</span></span> = 1 <span class="math-fraction"><span class="num">5</span><span class="den">10</span></span> = 1,5
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+                    <p class="font-bold text-amber-900 mb-1">3. Переведення одиниць вимірювання</p>
+                    <ul class="text-xs sm:text-sm space-y-1 mt-1">
+                        <li>• <b>1 см = 10 мм</b> → 1 мм = 0,1 см (наприклад, 3 см 5 мм = <b>3,5 см</b>)</li>
+                        <li>• <b>1 м = 10 дм</b> → 1 дм = 0,1 м (наприклад, 8 дм = <b>0,8 м</b>)</li>
+                        <li>• <b>1 т = 10 ц</b> → 1 ц = 0,1 т (наприклад, 2 т 4 ц = <b>2,4 т</b>)</li>
+                    </ul>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">
+                    <p class="font-bold text-slate-800 mb-1">4. Важлива властивість</p>
+                    <p class="text-xs sm:text-sm">Якщо після коми стоїть нуль (0 десятих), число дорівнює цілому числу: <b>3,0 = 3</b>, <b>1,0 = 1</b>.</p>
+                </div>
+            </div>
+
+            <button onclick="toggleTheoryModal()" class="mt-5 w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm transition">
+                Зрозуміло, повернутися до вправ!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * РЕЖИМИ ТРЕНАЖЕРА (5 РОЗДІЛІВ + ПІДСУМКОВИЙ ТЕСТ)
+         */
+        const MODES = [
+            { id: 'visual', title: '1. Візуальні моделі', short: 'Малюнки', icon: '🍫' },
+            { id: 'fractions', title: '2. Звичайний ↔ Десятковий', short: 'Дроби', icon: '➗' },
+            { id: 'numberline', title: '3. Координатний промінь', short: 'Промінь', icon: '📏' },
+            { id: 'compare', title: '4. Порівняння дробів', short: 'Порівняння', icon: '⚖️' },
+            { id: 'units', title: '5. Одиниці вимірювання', short: 'Величини', icon: '📐' },
+            { id: 'quiz', title: '🏆 Підсумковий тест (10)', short: 'Тест (10)', icon: '🏆' }
+        ];
+
+        // Стан застосунку
+        let currentMode = 'visual';
+        let currentTask = null;
+        let taskAnswered = false;
+        let taskCounter = 0;
+        let stars = 0;
+        let streak = 0;
+        let soundEnabled = true;
+
+        // Змінні для інтерактивних відповідей
+        let shadedCells = new Set(); // Для режиму зафарбовування смужок
+        let selectedNumberLineTick = null; // Для вибору точки на промені
+        let selectedCompareSign = null; // '<' | '=' | '>'
+        let activeInputId = 'main-decimal-input'; // Активне поле вводу для екранної клавіатури
+
+        // Стан підсумкового тесту
+        let quizState = {
+            active: false,
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            history: []
+        };
+
+        /**
+         * ДОПОМІЖНІ МАТЕМАТИЧНІ ФУНКЦІЇ (РОБОТА В ЦІЛИХ ДЕСЯТИХ БЕЗ ПОХИБОК FLOAT)
+         */
+        function formatDecimal(tenths) {
+            const whole = Math.floor(tenths / 10);
+            const frac = tenths % 10;
+            return `${whole},${frac}`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        /**
+         * Перетворює рядок, введений учнем (приймає і кому ",", і крапку "."), у кількість десятих.
+         * Повертає число десятих або null, якщо формат неправильний.
+         */
+        function parseUserDecimal(rawStr) {
+            if (!rawStr) return null;
+            const cleaned = rawStr.trim().replace(/\s+/g, '').replace(',', '.');
+            if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+            const num = parseFloat(cleaned);
+            if (isNaN(num)) return null;
+            // Перевіряємо, щоб не було дробових частин дрібніших за десяті (крім незначущих нулів)
+            const tenths = Math.round(num * 10);
+            if (Math.abs(num * 10 - tenths) > 0.0001) return null;
+            return tenths;
+        }
+
+        /**
+         * ГЕНЕРАТОР ЗАВДАНЬ ДЛЯ КОЖНОГО РОЗДІЛУ
+         */
+        function generateTaskForMode(mode) {
+            if (mode === 'visual') {
+                const subType = Math.random() < 0.5 ? 'shade' : 'read';
+                // Генеруємо число десятих від 1 до 29 (уникаючи круглих цілих 10, 20 для цікавості)
+                let targetTenths = randInt(1, 28);
+                if (targetTenths % 10 === 0) targetTenths += randInt(1, 9);
+                const numBars = Math.ceil(targetTenths / 10);
+
+                if (subType === 'shade') {
+                    return {
+                        mode: 'visual',
+                        subType: 'shade',
+                        targetTenths,
+                        numBars,
+                        title: `Зафарбуй на смужках десятковий дріб <span class="text-indigo-600 font-black">${formatDecimal(targetTenths)}</span>`,
+                        hint: `1 ціла смужка — це 10 десятих (1,0). Тобі потрібно зафарбувати всього <b>${targetTenths}</b> маленьких клітинок (десятих).`
+                    };
+                } else {
+                    return {
+                        mode: 'visual',
+                        subType: 'read',
+                        targetTenths,
+                        numBars,
+                        title: 'Який десятковий дріб зображено на малюнку?',
+                        hint: `Порахуй, скільки цілих смужок зафарбовано повністю (це ціла частина перед комою) та скільки окремих клітинок ще додано (це десяті після коми).`
+                    };
+                }
+            }
+
+            if (mode === 'fractions') {
+                const subType = Math.random() < 0.5 ? 'toDecimal' : 'toFraction';
+                // Генеруємо дріб: 40% правильний (<1), 40% мішане число, 20% неправильний дріб
+                const kind = Math.random();
+                let targetTenths;
+                let displayFractionHTML = '';
+                let isImproper = false;
+
+                if (kind < 0.4) {
+                    targetTenths = randInt(1, 9);
+                    displayFractionHTML = `<span class="math-fraction text-4xl font-display font-black text-indigo-700"><span class="num">${targetTenths}</span><span class="den">10</span></span>`;
+                } else if (kind < 0.8) {
+                    const whole = randInt(1, 5);
+                    const frac = randInt(1, 9);
+                    targetTenths = whole * 10 + frac;
+                    displayFractionHTML = `<span class="inline-flex items-center text-4xl font-display font-black text-indigo-700"><span>${whole}</span><span class="math-fraction"><span class="num">${frac}</span><span class="den">10</span></span></span>`;
+                } else {
+                    targetTenths = randInt(11, 39);
+                    if (targetTenths % 10 === 0) targetTenths += 3;
+                    isImproper = true;
+                    displayFractionHTML = `<span class="math-fraction text-4xl font-display font-black text-indigo-700"><span class="num">${targetTenths}</span><span class="den">10</span></span>`;
+                }
+
+                if (subType === 'toDecimal') {
+                    return {
+                        mode: 'fractions',
+                        subType: 'toDecimal',
+                        targetTenths,
+                        displayFractionHTML,
+                        title: 'Запиши у вигляді десяткового дробу:',
+                        hint: isImproper
+                            ? `Виділи цілу частину з неправильного дробу: поділи ${targetTenths} на 10 з остачею — отримаєш ${Math.floor(targetTenths / 10)} цілих і ${targetTenths % 10} десятих.`
+                            : `Цілу частину запиши перед комою (якщо її немає — пиши 0), а чисельник дробу — після коми.`
+                    };
+                } else {
+                    // Для зворотного перетворення беремо числа від 0,1 до 5,9 (не цілі)
+                    let t = randInt(1, 59);
+                    if (t % 10 === 0) t += 4;
+                    return {
+                        mode: 'fractions',
+                        subType: 'toFraction',
+                        targetTenths: t,
+                        title: `Запиши десятковий дріб <span class="text-indigo-600 font-black">${formatDecimal(t)}</span> у вигляді звичайного дробу або мішаного числа:`,
+                        hint: t < 10
+                            ? `Оскільки ціла частина дорівнює 0, запиши звичайний дріб зі знаменником 10.`
+                            : `Число перед комою (${Math.floor(t / 10)}) запиши у клітинку цілої частини, а цифру після коми (${t % 10}) — у чисельник над знаменником 10.`
+                    };
+                }
+            }
+
+            if (mode === 'numberline') {
+                const subType = Math.random() < 0.5 ? 'findPoint' : 'readPoint';
+                const startWhole = randInt(0, 4); // Проміжок довжиною 2 одиниці: наприклад, від 1 до 3
+                const endWhole = startWhole + 2;
+                // Обираємо точку (уникаємо крайніх меж)
+                let offsetTenths = randInt(1, 19);
+                if (offsetTenths === 10) offsetTenths = randInt(1, 9); // Щоб точка була десятковим дробом
+                const targetTenths = startWhole * 10 + offsetTenths;
+
+                if (subType === 'findPoint') {
+                    return {
+                        mode: 'numberline',
+                        subType: 'findPoint',
+                        startWhole,
+                        endWhole,
+                        targetTenths,
+                        title: `Познач на координатному промені точку <span class="text-indigo-600 font-black">${formatDecimal(targetTenths)}</span>`,
+                        hint: `Кожен одиничний відрізок поділено на 10 рівних поділок (по 0,1). Відлічи ${targetTenths % 10} поділок праворуч від числа ${Math.floor(targetTenths / 10)}.`
+                    };
+                } else {
+                    return {
+                        mode: 'numberline',
+                        subType: 'readPoint',
+                        startWhole,
+                        endWhole,
+                        targetTenths,
+                        title: 'Якому десятковому дробу відповідає точка <span class="text-rose-600 font-black">A</span> на промені?',
+                        hint: `Подивись, після якого цілого числа розташована точка A, і порахуй кількість маленьких поділок праворуч від нього.`
+                    };
+                }
+            }
+
+            if (mode === 'compare') {
+                // Генеруємо пару чисел для порівняння (включаючи цікаві випадки: однакова ціла частина, 3,0 = 3, 1,9 < 2,1)
+                let leftTenths, rightTenths;
+                let rightIsWholeDisplay = false;
+                const scenario = Math.random();
+
+                if (scenario < 0.35) {
+                    // Однакова ціла частина (наприклад 2,4 і 2,7)
+                    const w = randInt(0, 6);
+                    leftTenths = w * 10 + randInt(1, 9);
+                    rightTenths = w * 10 + randInt(1, 9);
+                } else if (scenario < 0.65) {
+                    // Сусідні цілі частини, де 1,9 < 2,1 (часта помилка п'ятикласників!)
+                    const w = randInt(0, 5);
+                    leftTenths = w * 10 + randInt(7, 9);
+                    rightTenths = (w + 1) * 10 + randInt(0, 3);
+                    if (Math.random() < 0.5) [leftTenths, rightTenths] = [rightTenths, leftTenths];
+                } else {
+                    // Випадок рівності з нулем десятих: 3,0 = 3 або 4 = 4,0
+                    const w = randInt(1, 7);
+                    leftTenths = w * 10;
+                    rightTenths = w * 10;
+                    rightIsWholeDisplay = true;
+                }
+
+                const correctSign = leftTenths < rightTenths ? '<' : (leftTenths > rightTenths ? '>' : '=');
+
+                return {
+                    mode: 'compare',
+                    leftTenths,
+                    rightTenths,
+                    rightIsWholeDisplay,
+                    correctSign,
+                    title: 'Порівняй числа та обери правильний знак:',
+                    hint: `Спочатку порівняй цілі частини (числа перед комою). Якщо цілі частини рівні — порівняй цифри десятих (після коми). Пам'ятай: ${Math.floor(leftTenths / 10)},0 = ${Math.floor(leftTenths / 10)}.`
+                };
+            }
+
+            if (mode === 'units') {
+                const unitTypes = [
+                    { small: 'мм', big: 'см', relation: '1 см = 10 мм, отже 1 мм = 0,1 см' },
+                    { small: 'дм', big: 'м', relation: '1 м = 10 дм, отже 1 дм = 0,1 м' },
+                    { small: 'ц', big: 'т', relation: '1 т = 10 ц, отже 1 ц = 0,1 т' }
+                ];
+                const u = unitTypes[randInt(0, unitTypes.length - 1)];
+                const formatKind = Math.random();
+                let targetTenths;
+                let promptExpr = '';
+
+                if (formatKind < 0.35) {
+                    // Наприклад: 7 мм = ... см
+                    targetTenths = randInt(1, 9);
+                    promptExpr = `${targetTenths} ${u.small} = <span class="text-indigo-600">?</span> ${u.big}`;
+                } else if (formatKind < 0.75) {
+                    // Наприклад: 3 см 4 мм = ... см
+                    const w = randInt(1, 8);
+                    const f = randInt(1, 9);
+                    targetTenths = w * 10 + f;
+                    promptExpr = `${w} ${u.big} ${f} ${u.small} = <span class="text-indigo-600">?</span> ${u.big}`;
+                } else {
+                    // Наприклад: 24 мм = ... см
+                    targetTenths = randInt(11, 49);
+                    if (targetTenths % 10 === 0) targetTenths += 5;
+                    promptExpr = `${targetTenths} ${u.small} = <span class="text-indigo-600">?</span> ${u.big}`;
+                }
+
+                return {
+                    mode: 'units',
+                    unitInfo: u,
+                    targetTenths,
+                    promptExpr,
+                    title: `Вирази у більших одиницях вимірювання (${u.big}):`,
+                    hint: `${u.relation}. Поділи кількість менших одиниць на 10.`
+                };
+            }
+        }
+
+        /**
+         * ІНІЦІАЛІЗАЦІЯ ЗАСТОСУНКУ
+         */
+        function init() {
+            loadStats();
+            renderTabs();
+            switchMode('visual');
+            setupKeyboardListeners();
+        }
+
+        function loadStats() {
+            try {
+                const savedStars = localStorage.getItem('dec_tenths_stars');
+                if (savedStars) stars = parseInt(savedStars, 10) || 0;
+            } catch (e) {
+                // Ігноруємо помилки доступу до localStorage у захищених iframe
+            }
+            updateStatsUI();
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem('dec_tenths_stars', String(stars));
+            } catch (e) {}
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stars-count').textContent = stars;
+            document.getElementById('streak-count').textContent = streak;
+        }
+
+        /**
+         * ВІДОБРАЖЕННЯ ВКЛАДОК РОЗДІЛІВ
+         */
+        function renderTabs() {
+            const container = document.getElementById('mode-tabs');
+            container.innerHTML = '';
+
+            MODES.forEach(m => {
+                const isActive = m.id === currentMode;
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+                    isActive
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`;
+                btn.innerHTML = `<span>${m.icon}</span><span class="hidden md:inline">${m.title}</span><span class="md:hidden">${m.short}</span>`;
+                btn.onclick = () => switchMode(m.id);
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * ПЕРЕМИКАННЯ РЕЖИМУ РОБОТИ
+         */
+        function switchMode(modeId) {
+            currentMode = modeId;
+            renderTabs();
+
+            document.getElementById('quiz-summary-card').classList.add('hidden');
+            document.getElementById('task-card').classList.remove('hidden');
+
+            if (modeId === 'quiz') {
+                startQuiz();
+            } else {
+                quizState.active = false;
+                taskCounter = 0;
+                nextTask();
+            }
+        }
+
+        /**
+         * ЗАПУСК ПІДСУМКОВОГО ТЕСТУ НА 10 ЗАВДАНЬ
+         */
+        function startQuiz() {
+            const topics = ['visual', 'fractions', 'numberline', 'compare', 'units'];
+            const questions = [];
+            // По 2 завдання з кожного з 5 розділів
+            topics.forEach(t => {
+                questions.push(generateTaskForMode(t));
+                questions.push(generateTaskForMode(t));
+            });
+
+            quizState = {
+                active: true,
+                questions,
+                currentIndex: 0,
+                score: 0,
+                history: []
+            };
+
+            document.getElementById('quiz-summary-card').classList.add('hidden');
+            document.getElementById('task-card').classList.remove('hidden');
+            renderTask(quizState.questions[0]);
+        }
+
+        /**
+         * ПЕРЕХІД ДО НАСТУПНОГО ЗАВДАННЯ
+         */
+        function nextTask() {
+            if (quizState.active) {
+                quizState.currentIndex++;
+                if (quizState.currentIndex >= quizState.questions.length) {
+                    finishQuiz();
+                    return;
+                }
+                renderTask(quizState.questions[quizState.currentIndex]);
+            } else {
+                taskCounter++;
+                const task = generateTaskForMode(currentMode);
+                renderTask(task);
+            }
+        }
+
+        /**
+         * ВІДМАЛЬОВКА ЗАВДАННЯ У КАРТЦІ
+         */
+        function renderTask(task) {
+            currentTask = task;
+            taskAnswered = false;
+            shadedCells.clear();
+            selectedNumberLineTick = null;
+            selectedCompareSign = null;
+            activeInputId = 'main-decimal-input';
+
+            // Оновлюємо шапку картки
+            const modeMeta = MODES.find(m => m.id === task.mode);
+            if (quizState.active) {
+                document.getElementById('mode-badge').textContent = `Підсумковий тест • ${modeMeta.short}`;
+                document.getElementById('task-counter').textContent = `Питання ${quizState.currentIndex + 1} з ${quizState.questions.length}`;
+            } else {
+                document.getElementById('mode-badge').textContent = modeMeta.title;
+                document.getElementById('task-counter').textContent = `Вправа #${taskCounter}`;
+            }
+
+            document.getElementById('question-title').innerHTML = task.title;
+
+            // Скидаємо підказку, відгук і кнопки
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('btn-submit').classList.remove('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+            document.getElementById('btn-next').textContent = (quizState.active && quizState.currentIndex === quizState.questions.length - 1)
+                ? 'Завершити тест 🏆'
+                : 'Наступне завдання →';
+
+            const body = document.getElementById('question-body');
+            const numpad = document.getElementById('virtual-numpad');
+            body.innerHTML = '';
+            numpad.classList.add('hidden');
+
+            // 1. ВІЗУАЛЬНІ МОДЕЛІ
+            if (task.mode === 'visual') {
+                const barsWrapper = document.createElement('div');
+                barsWrapper.className = 'w-full max-w-lg space-y-3';
+
+                for (let b = 0; b < task.numBars; b++) {
+                    const barContainer = document.createElement('div');
+                    barContainer.className = 'bg-slate-50 p-2 rounded-2xl border border-slate-200';
+
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-10 gap-1 h-12 sm:h-14';
+
+                    for (let c = 0; c < 10; c++) {
+                        const cellIndex = b * 10 + c;
+                        const cell = document.createElement('div');
+                        const isPrefilled = task.subType === 'read' && cellIndex < task.targetTenths;
+
+                        cell.className = `tenth-cell rounded-lg border-2 flex items-center justify-center text-xs font-bold ${
+                            isPrefilled
+                                ? 'bg-indigo-500 border-indigo-600 text-white shadow-xs'
+                                : 'bg-white border-slate-300 text-slate-300'
+                        } ${task.subType === 'shade' ? 'cursor-pointer hover:border-indigo-400' : ''}`;
+                        cell.dataset.idx = cellIndex;
+                        cell.textContent = c + 1;
+
+                        if (task.subType === 'shade') {
+                            cell.onclick = () => toggleShadeCell(cellIndex);
+                        }
+                        grid.appendChild(cell);
+                    }
+                    barContainer.appendChild(grid);
+                    barsWrapper.appendChild(barContainer);
+                }
+                body.appendChild(barsWrapper);
+
+                if (task.subType === 'shade') {
+                    const statusP = document.createElement('p');
+                    statusP.id = 'shade-status';
+                    statusP.className = 'mt-3 text-sm font-semibold text-slate-500';
+                    statusP.textContent = 'Натискай на клітинки, щоб зафарбувати потрібну частину';
+                    body.appendChild(statusP);
+                } else {
+                    renderDecimalInputBox(body);
+                    numpad.classList.remove('hidden');
+                }
+            }
+
+            // 2. ЗВИЧАЙНИЙ ДРІБ <-> ДЕСЯТКОВИЙ ДРІБ
+            if (task.mode === 'fractions') {
+                if (task.subType === 'toDecimal') {
+                    const exprBox = document.createElement('div');
+                    exprBox.className = 'flex items-center justify-center gap-4 my-2 flex-wrap';
+                    exprBox.innerHTML = `
+                        <div class="bg-indigo-50/80 border-2 border-indigo-100 px-6 py-4 rounded-2xl">
+                            ${task.displayFractionHTML}
+                        </div>
+                        <span class="font-display font-black text-3xl text-slate-400">=</span>
+                    `;
+                    body.appendChild(exprBox);
+                    renderDecimalInputBox(exprBox, true);
+                    numpad.classList.remove('hidden');
+                } else {
+                    const wholeNeeded = task.targetTenths >= 10;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-center gap-3 sm:gap-4 my-2 flex-wrap';
+
+                    let fractionInputsHTML = `
+                        <div class="inline-flex flex-col items-center">
+                            <input type="text" id="frac-num-input" inputmode="numeric" maxlength="2" placeholder="?" 
+                                onfocus="activeInputId='frac-num-input'"
+                                class="w-16 h-14 text-center font-display font-black text-2xl rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-white text-indigo-700">
+                            <div class="w-20 h-1 bg-slate-800 rounded-full my-1.5"></div>
+                            <div class="w-16 h-12 flex items-center justify-center font-display font-black text-2xl rounded-xl bg-slate-100 text-slate-600 border border-slate-200">10</div>
+                        </div>
+                    `;
+
+                    let wholeInputHTML = wholeNeeded
+                        ? `<input type="text" id="frac-whole-input" inputmode="numeric" maxlength="2" placeholder="цілі"
+                            onfocus="activeInputId='frac-whole-input'"
+                            class="w-20 h-16 text-center font-display font-black text-2xl rounded-xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-white text-slate-800">`
+                        : '';
+
+                    row.innerHTML = `
+                        <div class="bg-slate-100 px-5 py-3 rounded-2xl font-display font-black text-3xl text-slate-800 border border-slate-200">
+                            ${formatDecimal(task.targetTenths)}
+                        </div>
+                        <span class="font-display font-black text-3xl text-slate-400">=</span>
+                        <div class="flex items-center gap-2 bg-indigo-50/60 p-3 rounded-2xl border border-indigo-100">
+                            ${wholeInputHTML}
+                            ${fractionInputsHTML}
+                        </div>
+                    `;
+                    body.appendChild(row);
+                    numpad.classList.remove('hidden');
+                    activeInputId = wholeNeeded ? 'frac-whole-input' : 'frac-num-input';
+                    setTimeout(() => document.getElementById(activeInputId)?.focus(), 50);
+                }
+            }
+
+            // 3. КООРДИНАТНИЙ ПРОМІНЬ
+            if (task.mode === 'numberline') {
+                renderNumberLineSVG(body, task);
+                if (task.subType === 'readPoint') {
+                    renderDecimalInputBox(body);
+                    numpad.classList.remove('hidden');
+                } else {
+                    const info = document.createElement('p');
+                    info.id = 'nl-selection-info';
+                    info.className = 'mt-2 text-sm font-semibold text-slate-500';
+                    info.textContent = 'Натисни на потрібну поділку на промені';
+                    body.appendChild(info);
+                }
+            }
+
+            // 4. ПОРІВНЯННЯ ДЕСЯТКОВИХ ДРОБІВ
+            if (task.mode === 'compare') {
+                const leftStr = formatDecimal(task.leftTenths);
+                const rightStr = task.rightIsWholeDisplay ? String(Math.floor(task.rightTenths / 10)) : formatDecimal(task.rightTenths);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'w-full max-w-md flex flex-col items-center';
+
+                wrapper.innerHTML = `
+                    <div class="flex items-center justify-center gap-3 sm:gap-5 w-full my-2">
+                        <div class="flex-1 py-5 px-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-center font-display font-black text-3xl sm:text-4xl text-indigo-800">
+                            ${leftStr}
+                        </div>
+                        <div id="compare-chosen-box" class="w-16 h-16 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center font-display font-black text-3xl text-slate-400">
+                            ?
+                        </div>
+                        <div class="flex-1 py-5 px-4 rounded-2xl bg-blue-50 border-2 border-blue-200 text-center font-display font-black text-3xl sm:text-4xl text-blue-800">
+                            ${rightStr}
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center gap-3 mt-4">
+                        <button type="button" onclick="selectCompareSign('<')" class="cmp-btn w-16 h-14 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 font-display font-black text-2xl text-slate-800 shadow-xs transition">&lt;</button>
+                        <button type="button" onclick="selectCompareSign('=')" class="cmp-btn w-16 h-14 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 font-display font-black text-2xl text-slate-800 shadow-xs transition">=</button>
+                        <button type="button" onclick="selectCompareSign('>')" class="cmp-btn w-16 h-14 rounded-2xl bg-white border-2 border-slate-200 hover:border-indigo-500 font-display font-black text-2xl text-slate-800 shadow-xs transition">&gt;</button>
+                    </div>
+                    <div id="compare-visual-proof" class="hidden w-full mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200"></div>
+                `;
+                body.appendChild(wrapper);
+            }
+
+            // 5. ОДИНИЦІ ВИМІРЮВАННЯ
+            if (task.mode === 'units') {
+                const box = document.createElement('div');
+                box.className = 'flex flex-col items-center gap-4 my-2';
+                box.innerHTML = `
+                    <div class="px-6 py-4 rounded-2xl bg-indigo-50/80 border-2 border-indigo-100 font-display font-black text-2xl sm:text-3xl text-slate-800 text-center">
+                        ${task.promptExpr}
+                    </div>
+                `;
+                body.appendChild(box);
+                renderDecimalInputBox(body, false, task.unitInfo.big);
+                numpad.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * ДОПОМІЖНИЙ РЕНДЕР ПОЛЯ ВВОДУ ДЕСЯТКОВОГО ДРОБУ
+         */
+        function renderDecimalInputBox(container, inline = false, unitSuffix = '') {
+            const wrap = document.createElement('div');
+            wrap.className = inline ? 'flex items-center gap-2' : 'mt-4 flex items-center justify-center gap-2';
+            wrap.innerHTML = `
+                <input type="text" id="main-decimal-input" inputmode="decimal" autocomplete="off" placeholder="0,0"
+                    onfocus="activeInputId='main-decimal-input'"
+                    class="w-36 sm:w-44 h-14 px-4 text-center font-display font-black text-2xl sm:text-3xl rounded-2xl border-2 border-indigo-300 focus:border-indigo-600 focus:outline-none bg-white text-slate-800 shadow-xs">
+                ${unitSuffix ? `<span class="font-display font-extrabold text-xl text-slate-600">${unitSuffix}</span>` : ''}
+            `;
+            container.appendChild(wrap);
+            activeInputId = 'main-decimal-input';
+            setTimeout(() => document.getElementById('main-decimal-input')?.focus(), 50);
+        }
+
+        /**
+         * ВІДМАЛЬОВКА КООРДИНАТНОГО ПРОМЕНЯ SVG
+         */
+        function renderNumberLineSVG(container, task) {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svgWrapper = document.createElement('div');
+            svgWrapper.className = 'w-full overflow-x-auto py-2';
+
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 640 120');
+            svg.className = 'w-full min-w-[340px] max-w-2xl mx-auto select-none';
+
+            // Основна горизонтальна лінія променя зі стрілкою
+            const line = document.createElementNS(ns, 'line');
+            line.setAttribute('x1', '25');
+            line.setAttribute('y1', '65');
+            line.setAttribute('x2', '615');
+            line.setAttribute('y2', '65');
+            line.setAttribute('stroke', '#334155');
+            line.setAttribute('stroke-width', '3');
+            line.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(line);
+
+            // Стрілка праворуч
+            const arrow = document.createElementNS(ns, 'polygon');
+            arrow.setAttribute('points', '622,65 608,58 608,72');
+            arrow.setAttribute('fill', '#334155');
+            svg.appendChild(arrow);
+
+            // 21 поділка (від startWhole до startWhole + 2, крок = 0.1)
+            const totalTicks = 20;
+            const startX = 45;
+            const stepX = 27.5;
+
+            for (let i = 0; i <= totalTicks; i++) {
+                const tickTenths = task.startWhole * 10 + i;
+                const x = startX + i * stepX;
+                const isWhole = i % 10 === 0;
+                const isHalf = i % 10 === 5;
+
+                const tickHeight = isWhole ? 22 : (isHalf ? 15 : 10);
+                const tick = document.createElementNS(ns, 'line');
+                tick.setAttribute('x1', x);
+                tick.setAttribute('y1', 65 - tickHeight / 2);
+                tick.setAttribute('x2', x);
+                tick.setAttribute('y2', 65 + tickHeight / 2);
+                tick.setAttribute('stroke', isWhole ? '#0f172a' : '#64748b');
+                tick.setAttribute('stroke-width', isWhole ? '3' : '2');
+                svg.appendChild(tick);
+
+                // Підпис цілих чисел
+                if (isWhole) {
+                    const label = document.createElementNS(ns, 'text');
+                    label.setAttribute('x', x);
+                    label.setAttribute('y', '98');
+                    label.setAttribute('text-anchor', 'middle');
+                    label.setAttribute('font-family', 'Nunito, sans-serif');
+                    label.setAttribute('font-weight', '800');
+                    label.setAttribute('font-size', '18');
+                    label.setAttribute('fill', '#1e293b');
+                    label.textContent = tickTenths / 10;
+                    svg.appendChild(label);
+                }
+
+                // Якщо режим читання координати — малюємо точку A на targetTenths
+                if (task.subType === 'readPoint' && tickTenths === task.targetTenths) {
+                    const dot = document.createElementNS(ns, 'circle');
+                    dot.setAttribute('cx', x);
+                    dot.setAttribute('cy', '65');
+                    dot.setAttribute('r', '7.5');
+                    dot.setAttribute('fill', '#e11d48');
+                    dot.setAttribute('stroke', '#ffffff');
+                    dot.setAttribute('stroke-width', '2');
+                    svg.appendChild(dot);
+
+                    const letter = document.createElementNS(ns, 'text');
+                    letter.setAttribute('x', x);
+                    letter.setAttribute('y', '42');
+                    letter.setAttribute('text-anchor', 'middle');
+                    letter.setAttribute('font-family', 'Nunito, sans-serif');
+                    letter.setAttribute('font-weight', '900');
+                    letter.setAttribute('font-size', '20');
+                    letter.setAttribute('fill', '#e11d48');
+                    letter.textContent = 'A';
+                    svg.appendChild(letter);
+                }
+
+                // Якщо режим пошуку точки — робимо інтерактивні області натискання на кожну поділку
+                if (task.subType === 'findPoint') {
+                    const hitArea = document.createElementNS(ns, 'circle');
+                    hitArea.setAttribute('cx', x);
+                    hitArea.setAttribute('cy', '65');
+                    hitArea.setAttribute('r', '13');
+                    hitArea.setAttribute('fill', 'transparent');
+                    hitArea.style.cursor = 'pointer';
+                    hitArea.onclick = () => selectTickOnNumberLine(tickTenths, x);
+                    svg.appendChild(hitArea);
+                }
+            }
+
+            // Група для маркера, обраного учнем
+            const userMarkerGroup = document.createElementNS(ns, 'g');
+            userMarkerGroup.id = 'nl-user-marker';
+            svg.appendChild(userMarkerGroup);
+
+            svgWrapper.appendChild(svg);
+            container.appendChild(svgWrapper);
+        }
+
+        function selectTickOnNumberLine(tickTenths, x) {
+            if (taskAnswered) return;
+            selectedNumberLineTick = tickTenths;
+
+            const ns = 'http://www.w3.org/2000/svg';
+            const group = document.getElementById('nl-user-marker');
+            group.innerHTML = '';
+
+            const dot = document.createElementNS(ns, 'circle');
+            dot.setAttribute('cx', x);
+            dot.setAttribute('cy', '65');
+            dot.setAttribute('r', '8');
+            dot.setAttribute('fill', '#4f46e5');
+            dot.setAttribute('stroke', '#ffffff');
+            dot.setAttribute('stroke-width', '2.5');
+            group.appendChild(dot);
+
+            const info = document.getElementById('nl-selection-info');
+            if (info) {
+                info.textContent = 'Поділку обрано! Натисни «Перевірити відповідь»';
+                info.className = 'mt-2 text-sm font-bold text-indigo-600';
+            }
+        }
+
+        /**
+         * ЗАФАРБОВУВАННЯ КЛІТИНОК НА СМУЖКАХ ДЕСЯТИХ
+         */
+        function toggleShadeCell(idx) {
+            if (taskAnswered) return;
+            if (shadedCells.has(idx)) {
+                shadedCells.delete(idx);
+            } else {
+                shadedCells.add(idx);
+            }
+
+            document.querySelectorAll('.tenth-cell').forEach(cell => {
+                const cIdx = parseInt(cell.dataset.idx, 10);
+                if (shadedCells.has(cIdx)) {
+                    cell.classList.add('bg-indigo-500', 'border-indigo-600', 'text-white');
+                    cell.classList.remove('bg-white', 'border-slate-300', 'text-slate-300');
+                } else {
+                    cell.classList.remove('bg-indigo-500', 'border-indigo-600', 'text-white');
+                    cell.classList.add('bg-white', 'border-slate-300', 'text-slate-300');
+                }
+            });
+
+            const status = document.getElementById('shade-status');
+            if (status) {
+                status.textContent = `Зафарбовано частин: ${shadedCells.size}`;
+            }
+        }
+
+        /**
+         * ВИБІР ЗНАКУ ПОРІВНЯННЯ (<, =, >)
+         */
+        function selectCompareSign(sign) {
+            if (taskAnswered) return;
+            selectedCompareSign = sign;
+
+            const box = document.getElementById('compare-chosen-box');
+            box.textContent = sign;
+            box.className = 'w-16 h-16 rounded-2xl border-2 border-indigo-600 bg-indigo-600 flex items-center justify-center font-display font-black text-3xl text-white shadow-sm';
+
+            document.querySelectorAll('.cmp-btn').forEach(btn => {
+                if (btn.textContent === sign) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+                } else {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-700');
+                }
+            });
+        }
+
+        /**
+         * ЕКРАННА ЦИФРОВА КЛАВІАТУРА
+         */
+        function numpadPress(char) {
+            if (taskAnswered) return;
+            const input = document.getElementById(activeInputId);
+            if (!input) return;
+            if (char === ',' && (input.value.includes(',') || input.value.includes('.'))) return;
+            if (input.value.length >= 6) return;
+            input.value += char;
+            input.focus();
+        }
+
+        function numpadBackspace() {
+            if (taskAnswered) return;
+            const input = document.getElementById(activeInputId);
+            if (!input) return;
+            input.value = input.value.slice(0, -1);
+            input.focus();
+        }
+
+        /**
+         * ПОКАЗ ПІДКАЗКИ
+         */
+        function showHint() {
+            const box = document.getElementById('hint-box');
+            box.innerHTML = `💡 <b>Підказка:</b> ${currentTask.hint}`;
+            box.classList.remove('hidden');
+        }
+
+        /**
+         * ПЕРЕВІРКА ВІДПОВІДІ УЧНЯ
+         */
+        function checkCurrentAnswer() {
+            if (taskAnswered) return;
+            let isCorrect = false;
+            let explanation = '';
+            let userAnswerReadable = '';
+            let correctAnswerReadable = '';
+
+            // 1. Перевірка візуальних моделей
+            if (currentTask.mode === 'visual') {
+                if (currentTask.subType === 'shade') {
+                    if (shadedCells.size === 0) {
+                        shakeCard();
+                        return;
+                    }
+                    isCorrect = shadedCells.size === currentTask.targetTenths;
+                    userAnswerReadable = `${shadedCells.size} десятих (${formatDecimal(shadedCells.size)})`;
+                    correctAnswerReadable = formatDecimal(currentTask.targetTenths);
+                    explanation = isCorrect
+                        ? `Чудово! Ти зафарбував рівно ${currentTask.targetTenths} десятих, що дорівнює ${correctAnswerReadable}.`
+                        : `Ти зафарбував ${shadedCells.size} десятих (${formatDecimal(shadedCells.size)}), а потрібно було зафарбувати ${currentTask.targetTenths} десятих (${correctAnswerReadable}).`;
+                } else {
+                    const val = parseUserDecimal(document.getElementById('main-decimal-input')?.value);
+                    if (val === null) {
+                        shakeCard();
+                        return;
+                    }
+                    isCorrect = val === currentTask.targetTenths;
+                    userAnswerReadable = formatDecimal(val);
+                    correctAnswerReadable = formatDecimal(currentTask.targetTenths);
+                    explanation = isCorrect
+                        ? `Правильно! На малюнку зображено ${correctAnswerReadable}.`
+                        : `Не зовсім. Цілих смужок: ${Math.floor(currentTask.targetTenths / 10)}, і ще ${currentTask.targetTenths % 10} десятих, отже правильна відповідь: ${correctAnswerReadable}.`;
+                }
+            }
+
+            // 2. Перевірка звичайних і десяткових дробів
+            if (currentTask.mode === 'fractions') {
+                if (currentTask.subType === 'toDecimal') {
+                    const val = parseUserDecimal(document.getElementById('main-decimal-input')?.value);
+                    if (val === null) {
+                        shakeCard();
+                        return;
+                    }
+                    isCorrect = val === currentTask.targetTenths;
+                    userAnswerReadable = formatDecimal(val);
+                    correctAnswerReadable = formatDecimal(currentTask.targetTenths);
+                    explanation = isCorrect
+                        ? `Відмінно! Дріб записано у десятковому вигляді: ${correctAnswerReadable}.`
+                        : `Правильний запис десятковим дробом: ${correctAnswerReadable}.`;
+                } else {
+                    const wholeNeeded = currentTask.targetTenths >= 10;
+                    const wholeRaw = document.getElementById('frac-whole-input')?.value.trim() || '0';
+                    const numRaw = document.getElementById('frac-num-input')?.value.trim() || '';
+
+                    if (!numRaw || !/^\d+$/.test(numRaw) || (wholeNeeded && !/^\d+$/.test(wholeRaw))) {
+                        shakeCard();
+                        return;
+                    }
+
+                    const wVal = wholeNeeded ? parseInt(wholeRaw, 10) : 0;
+                    const nVal = parseInt(numRaw, 10);
+                    const totalTenths = wVal * 10 + nVal;
+
+                    isCorrect = totalTenths === currentTask.targetTenths;
+                    const expW = Math.floor(currentTask.targetTenths / 10);
+                    const expN = currentTask.targetTenths % 10;
+                    correctAnswerReadable = expW > 0 ? `${expW} цілих ${expN}/10` : `${expN}/10`;
+                    userAnswerReadable = wVal > 0 ? `${wVal} цілих ${nVal}/10` : `${nVal}/10`;
+
+                    explanation = isCorrect
+                        ? `Супер! ${formatDecimal(currentTask.targetTenths)} = ${correctAnswerReadable}.`
+                        : `Зверни увагу: у числі ${formatDecimal(currentTask.targetTenths)} маємо ${expW} цілих і ${expN} десятих (${correctAnswerReadable}).`;
+                }
+            }
+
+            // 3. Перевірка координатного променя
+            if (currentTask.mode === 'numberline') {
+                if (currentTask.subType === 'findPoint') {
+                    if (selectedNumberLineTick === null) {
+                        shakeCard();
+                        return;
+                    }
+                    isCorrect = selectedNumberLineTick === currentTask.targetTenths;
+                    userAnswerReadable = formatDecimal(selectedNumberLineTick);
+                    correctAnswerReadable = formatDecimal(currentTask.targetTenths);
+                    explanation = isCorrect
+                        ? `Точно в ціль! Точка ${correctAnswerReadable} розташована саме на цій поділці.`
+                        : `Ти позначив число ${userAnswerReadable}, а потрібно було знайти ${correctAnswerReadable}.`;
+                } else {
+                    const val = parseUserDecimal(document.getElementById('main-decimal-input')?.value);
+                    if (val === null) {
+                        shakeCard();
+                        return;
+                    }
+                    isCorrect = val === currentTask.targetTenths;
+                    userAnswerReadable = formatDecimal(val);
+                    correctAnswerReadable = formatDecimal(currentTask.targetTenths);
+                    explanation = isCorrect
+                        ? `Правильно! Координата точки A дорівнює ${correctAnswerReadable}.`
+                        : `Точка A стоїть на поділці ${correctAnswerReadable}.`;
+                }
+            }
+
+            // 4. Перевірка порівняння
+            if (currentTask.mode === 'compare') {
+                if (!selectedCompareSign) {
+                    shakeCard();
+                    return;
+                }
+                isCorrect = selectedCompareSign === currentTask.correctSign;
+                const leftStr = formatDecimal(currentTask.leftTenths);
+                const rightStr = currentTask.rightIsWholeDisplay ? String(Math.floor(currentTask.rightTenths / 10)) : formatDecimal(currentTask.rightTenths);
+                userAnswerReadable = `${leftStr} ${selectedCompareSign} ${rightStr}`;
+                correctAnswerReadable = `${leftStr} ${currentTask.correctSign} ${rightStr}`;
+
+                explanation = isCorrect
+                    ? `Вірно! ${correctAnswerReadable}.`
+                    : `Правильна нерівність / рівність: ${correctAnswerReadable}.`;
+
+                // Показуємо візуальне доведення порівняння
+                renderCompareProof(currentTask);
+            }
+
+            // 5. Перевірка одиниць вимірювання
+            if (currentTask.mode === 'units') {
+                const val = parseUserDecimal(document.getElementById('main-decimal-input')?.value);
+                if (val === null) {
+                    shakeCard();
+                    return;
+                }
+                isCorrect = val === currentTask.targetTenths;
+                userAnswerReadable = `${formatDecimal(val)} ${currentTask.unitInfo.big}`;
+                correctAnswerReadable = `${formatDecimal(currentTask.targetTenths)} ${currentTask.unitInfo.big}`;
+                explanation = isCorrect
+                    ? `Чудово! ${currentTask.promptExpr.replace('<span class="text-indigo-600">?</span>', formatDecimal(currentTask.targetTenths))}.`
+                    : `Правильна відповідь: ${correctAnswerReadable} (${currentTask.unitInfo.relation}).`;
+            }
+
+            // Фіксуємо результат
+            taskAnswered = true;
+            playTone(isCorrect);
+
+            if (isCorrect) {
+                stars++;
+                streak++;
+                saveStats();
+            } else {
+                streak = 0;
+                updateStatsUI();
+            }
+
+            if (quizState.active) {
+                if (isCorrect) quizState.score++;
+                quizState.history.push({
+                    title: currentTask.title.replace(/<[^>]*>/g, ''),
+                    isCorrect,
+                    userAnswer: userAnswerReadable,
+                    correctAnswer: correctAnswerReadable
+                });
+            }
+
+            // Відображаємо плашку результату
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbText = document.getElementById('feedback-text');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-50', 'border', 'border-emerald-200', 'text-emerald-900');
+                fbTitle.textContent = '🎉 Правильно! +1 ⭐';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border', 'border-rose-200', 'text-rose-900');
+                fbTitle.textContent = '🤔 Помилка, розберімося!';
+            }
+            fbText.innerHTML = explanation;
+
+            document.getElementById('btn-submit').classList.add('hidden');
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        /**
+         * ВІЗУАЛЬНЕ ПОЯСНЕННЯ ПОРІВНЯННЯ ДВОХ ДРОБІВ
+         */
+        function renderCompareProof(task) {
+            const proof = document.getElementById('compare-visual-proof');
+            if (!proof) return;
+            proof.classList.remove('hidden');
+
+            const maxTenths = Math.max(task.leftTenths, task.rightTenths, 10);
+            const leftPct = Math.round((task.leftTenths / maxTenths) * 100);
+            const rightPct = Math.round((task.rightTenths / maxTenths) * 100);
+
+            proof.innerHTML = `
+                <p class="text-xs font-bold text-slate-500 uppercase mb-2 text-center">Наочне порівняння кількості десятих:</p>
+                <div class="space-y-2 text-xs font-bold">
+                    <div>
+                        <div class="flex justify-between mb-0.5 text-indigo-800">
+                            <span>${formatDecimal(task.leftTenths)}</span>
+                            <span>${task.leftTenths} десятих</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-500 rounded-full" style="width: ${leftPct}%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-0.5 text-blue-800">
+                            <span>${task.rightIsWholeDisplay ? Math.floor(task.rightTenths / 10) : formatDecimal(task.rightTenths)}</span>
+                            <span>${task.rightTenths} десятих</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 rounded-full" style="width: ${rightPct}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * ЗАВЕРШЕННЯ ПІДСУМКОВОГО ТЕСТУ
+         */
+        function finishQuiz() {
+            quizState.active = false;
+            document.getElementById('task-card').classList.add('hidden');
+            const summaryCard = document.getElementById('quiz-summary-card');
+            summaryCard.classList.remove('hidden');
+
+            const score = quizState.score;
+            const total = quizState.questions.length;
+            // Переведення у 12-бальну систему оцінювання України
+            const grade12Map = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12];
+            const grade = grade12Map[score] || 1;
+
+            document.getElementById('quiz-score-raw').textContent = `${score} / ${total}`;
+            document.getElementById('quiz-grade-12').textContent = `${grade} ${grade === 1 ? 'бал' : (grade >= 2 && grade <= 4 ? 'бали' : 'балів')}`;
+
+            const reviewList = document.getElementById('quiz-review-list');
+            reviewList.innerHTML = `<h3 class="font-display font-bold text-sm text-slate-700 uppercase tracking-wider mb-2">Деталі відповідей:</h3>`;
+
+            quizState.history.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border text-xs flex items-start justify-between gap-2 ${
+                    item.isCorrect ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-rose-50/70 border-rose-200 text-rose-900'
+                }`;
+                row.innerHTML = `
+                    <div>
+                        <span class="font-bold">${idx + 1}. ${item.title}</span>
+                        <div class="mt-0.5 text-[11px] opacity-85">
+                            Твоя відповідь: <b>${item.userAnswer}</b> ${item.isCorrect ? '' : `• Правильно: <b>${item.correctAnswer}</b>`}
+                        </div>
+                    </div>
+                    <span class="text-base shrink-0">${item.isCorrect ? '✅' : '❌'}</span>
+                `;
+                reviewList.appendChild(row);
+            });
+        }
+
+        function shakeCard() {
+            const card = document.getElementById('task-card');
+            card.classList.remove('animate-shake');
+            void card.offsetWidth;
+            card.classList.add('animate-shake');
+        }
+
+        /**
+         * ЗВУКОВІ ЕФЕКТИ (WEB AUDIO API БЕЗ ЗОВНІШНІХ ФАЙЛІВ)
+         */
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
+        }
+
+        function playTone(isSuccess) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (isSuccess) {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.setValueAtTime(185, ctx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * КЕРУВАННЯ З КЛАВІАТУРИ (ENTER ДЛЯ ПЕРЕВІРКИ / ПЕРЕХОДУ ДАЛІ)
+         */
+        function setupKeyboardListeners() {
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    // Ігноруємо, якщо відкрито модальне вікно пам'ятки або картку результату тесту
+                    if (!document.getElementById('theory-modal').classList.contains('hidden')) return;
+                    if (!document.getElementById('quiz-summary-card').classList.contains('hidden')) return;
+
+                    e.preventDefault();
+                    if (taskAnswered) {
+                        nextTask();
+                    } else {
+                        checkCurrentAnswer();
+                    }
+                }
+            });
+        }
+
+        function toggleTheoryModal() {
+            const modal = document.getElementById('theory-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Запуск тренажера
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
