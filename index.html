@@ -7,21 +7,35 @@
     <!-- Підключення зовнішнього файлу стилів -->
     <link rel="stylesheet" href="style.css">
     <style>
+        .content-section h1,
+        .content-section p {
+            text-align: center;
+        }
+
         .btn-container {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-rows: 1fr;
             gap: 14px;
+            align-items: stretch;
         }
 
         .btn-container .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
             width: 100%;
+            height: 100%;
             box-sizing: border-box;
             margin: 0;
+            line-height: 1.25;
         }
 
         @media (max-width: 600px) {
             .btn-container {
                 grid-template-columns: 1fr;
+                grid-auto-rows: auto;
             }
         }
     </style>
