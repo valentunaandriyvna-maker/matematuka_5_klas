@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер: Заокруглення десяткових дробів (5 клас)</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter та Nunito для приємного дитячого інтерфейсу -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+            min-height: 100vh;
+        }
+        /* Анімація для появи карток та повідомлень */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Стиль для цифр у інтерактивній підказці */
+        .digit-box {
+            transition: all 0.3s ease;
+        }
+        /* Приховування стрілок у числовому полі */
+        input[type=text]::-webkit-inner-spin-button, 
+        input[type=text]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- Верхня панель навігації та статистики -->
+    <header class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-lg p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-4 border border-sky-100">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white text-2xl font-extrabold shadow-md">
+                ≈
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-tight">Заокруглення дробів</h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-semibold">Математика • 5 клас</p>
+            </div>
+        </div>
+
+        <!-- Лічильники прогресу -->
+        <div class="flex items-center gap-2 sm:gap-4 ml-auto">
+            <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Серія правильних відповідей">
+                <span class="text-lg">🔥</span>
+                <span class="font-bold text-amber-700 text-sm sm:text-base" id="streak-counter">0</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-2xl flex items-center gap-1.5" title="Правильні відповіді">
+                <span class="text-lg">⭐</span>
+                <span class="font-bold text-emerald-700 text-sm sm:text-base"><span id="score-counter">0</span> / <span id="total-counter">0</span></span>
+            </div>
+            <button onclick="toggleRulesModal()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold px-3.5 py-2 rounded-2xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                <span>📖</span>
+                <span class="hidden sm:inline">Пам'ятка</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Основний робочий простір тренажера -->
+    <main class="w-full max-w-3xl flex-grow flex flex-col justify-center">
+        
+        <!-- Вибір рівня складності / режиму -->
+        <div class="bg-white/80 rounded-3xl p-2 shadow-sm border border-slate-200/60 mb-6 grid grid-cols-3 gap-2">
+            <button onclick="setMode('basic')" id="btn-mode-basic" class="mode-btn py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer bg-sky-500 text-white shadow-sm">
+                🌱 До цілих і десятих
+            </button>
+            <button onclick="setMode('medium')" id="btn-mode-medium" class="mode-btn py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer text-slate-600 hover:bg-slate-100">
+                🚀 Всі розряди
+            </button>
+            <button onclick="setMode('tricky')" id="btn-mode-tricky" class="mode-btn py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm transition cursor-pointer text-slate-600 hover:bg-slate-100">
+                🧠 Цікаві випадки (9)
+            </button>
+        </div>
+
+        <!-- Картка завдання -->
+        <section class="bg-white rounded-3xl shadow-xl p-6 sm:p-10 border border-slate-100 relative overflow-hidden">
+            
+            <!-- Декоративний верхній акцент -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-sky-400 via-indigo-500 to-emerald-400"></div>
+
+            <!-- Текст завдання -->
+            <div class="text-center mb-6">
+                <span class="inline-block bg-indigo-50 text-indigo-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3 border border-indigo-100">
+                    Завдання #<span id="task-number">1</span>
+                </span>
+                <h2 class="text-xl sm:text-3xl font-extrabold text-slate-800">
+                    Заокругліть число до <span id="target-place-name" class="text-indigo-600 underline decoration-indigo-300 decoration-4 underline-offset-4">десятих</span>:
+                </h2>
+            </div>
+
+            <!-- Візуалізація числа з розрядами -->
+            <div class="flex flex-col items-center justify-center my-6">
+                <div id="number-display" class="flex items-center justify-center flex-wrap gap-1 sm:gap-1.5 text-4xl sm:text-6xl font-extrabold tracking-wider select-none py-3 px-4 bg-slate-50 rounded-3xl border-2 border-slate-200/80">
+                    <!-- Цифри генеруються через JS -->
+                </div>
+                
+                <!-- Легенда візуальної підказки (з'являється при натисканні на підказку або після перевірки) -->
+                <div id="visual-legend" class="hidden mt-4 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-semibold animate-pop">
+                    <span class="flex items-center gap-1.5 bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">
+                        <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> Розряд заокруглення
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-amber-100 text-amber-800 px-3 py-1 rounded-xl">
+                        <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Наступна цифра («командир»)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Поле введення відповіді та кнопки керування -->
+            <div class="max-w-md mx-auto mt-6">
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input 
+                            type="text" 
+                            id="user-answer" 
+                            inputmode="decimal"
+                            placeholder="Введіть відповідь..." 
+                            autocomplete="off"
+                            class="w-full text-center text-2xl sm:text-3xl font-extrabold text-slate-800 bg-slate-50 border-2 border-slate-300 focus:border-indigo-500 focus:bg-white focus:outline-none rounded-2xl py-3.5 px-4 transition shadow-inner"
+                        >
+                        <!-- Кнопка швидкої вставки коми для зручності на мобільних -->
+                        <button type="button" onclick="insertComma()" title="Вставити кому" class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold w-9 h-9 rounded-xl flex items-center justify-center text-xl transition cursor-pointer">
+                            ,
+                        </button>
+                    </div>
+                    
+                    <button 
+                        id="submit-btn" 
+                        onclick="checkAnswer()" 
+                        class="bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-extrabold text-lg py-3.5 px-7 rounded-2xl shadow-md hover:shadow-lg transition transform active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                        <span>Перевірити</span>
+                        <span>✓</span>
+                    </button>
+                </div>
+
+                <!-- Кнопка підказки до перевірки -->
+                <div class="text-center mt-4" id="hint-btn-container">
+                    <button onclick="showHint()" class="text-sm font-bold text-slate-500 hover:text-indigo-600 transition inline-flex items-center gap-1.5 cursor-pointer py-1 px-3 rounded-xl hover:bg-indigo-50">
+                        <span>💡</span> Підсвітити потрібний розряд
+                    </button>
+                </div>
+            </div>
+
+            <!-- Блок зворотного зв'язку та пояснення -->
+            <div id="feedback-box" class="hidden mt-6 p-5 rounded-2xl border-2 animate-pop">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-3xl">🎉</div>
+                    <div class="flex-grow">
+                        <h3 id="feedback-title" class="text-lg sm:text-xl font-extrabold">Чудово!</h3>
+                        <p id="feedback-explanation" class="text-sm sm:text-base mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button 
+                        id="next-btn"
+                        onclick="generateTask()" 
+                        class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-6 rounded-xl shadow transition flex items-center gap-2 cursor-pointer">
+                        <span>Наступне завдання</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Підвал -->
+    <footer class="w-full max-w-4xl text-center mt-8 text-slate-500 text-xs sm:text-sm font-semibold">
+        <p>Підказка: можна використовувати як кому (<b>,</b>), так і крапку (<b>.</b>) для відокремлення дробової частини.</p>
+    </footer>
+
+    <!-- Модальне вікно з правилами заокруглення (Пам'ятка) -->
+    <div id="rules-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+                    <span>📖</span> Правило заокруглення
+                </h3>
+                <button onclick="toggleRulesModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            
+            <div class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed">
+                <div class="bg-sky-50 p-4 rounded-2xl border border-sky-100">
+                    <p class="font-bold text-sky-900 mb-1">Крок 1. Знайди потрібний розряд</p>
+                    <p>Підкресли цифру того розряду, до якого треба заокруглити число. Усі цифри <b>після</b> нього в дробовій частині потрібно відкинути (а в цілій — замінити нулями).</p>
+                </div>
+
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+                    <p class="font-bold text-amber-900 mb-1">Крок 2. Подивись на першу відкинуту цифру («командира»)</p>
+                    <ul class="list-disc pl-5 space-y-1.5 mt-1">
+                        <li>Якщо це <b>0, 1, 2, 3 або 4</b> — підкреслену цифру <b>не змінюємо</b>.</li>
+                        <li>Якщо це <b>5, 6, 7, 8 або 9</b> — до підкресленої цифри <b>додаємо 1</b>.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                    <p class="font-bold text-emerald-900 mb-1">Приклади:</p>
+                    <p>• <b>4,<u>7</u>38</b> ≈ <b>4,7</b> (до десятих; наступна цифра <b>3</b>, тому 7 не змінюється).</p>
+                    <p>• <b>12,3<u>6</u>8</b> ≈ <b>12,37</b> (до сотих; наступна цифра <b>8</b>, тому до 6 додаємо 1).</p>
+                    <p>• <b>2<u>4</u>7,8</b> ≈ <b>250</b> (до десятків; наступна цифра <b>7</b>, тому до 4 додаємо 1, а 7 замінюємо на 0).</p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-right">
+                <button onclick="toggleRulesModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-xl shadow cursor-pointer">
+                    Зрозуміло!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Стан додатку та налаштування розрядів
+         */
+        let state = {
+            mode: 'basic', // 'basic', 'medium', 'tricky'
+            taskCount: 0,
+            score: 0,
+            streak: 0,
+            currentTask: null,
+            isAnswered: false,
+            hintUsed: false
+        };
+
+        // Довідник розрядів:
+        // shift: степінь 10 (наприклад, -1 для десятих, 0 для одиниць, 1 для десятків)
+        const PLACES = [
+            { id: 'hundreds', name: 'сотень', shift: 2, level: ['medium'] },
+            { id: 'tens', name: 'десятків', shift: 1, level: ['medium'] },
+            { id: 'ones', name: 'одиниць (цілих)', shift: 0, level: ['basic', 'medium', 'tricky'] },
+            { id: 'tenths', name: 'десятих', shift: -1, level: ['basic', 'medium', 'tricky'] },
+            { id: 'hundredths', name: 'сотих', shift: -2, level: ['medium', 'tricky'] },
+            { id: 'thousandths', name: 'тисячних', shift: -3, level: ['medium'] }
+        ];
+
+        /**
+         * Ініціалізація при завантаженні сторінки
+         */
+        window.onload = function() {
+            generateTask();
+
+            // Обробка натискання Enter у полі вводу
+            const input = document.getElementById('user-answer');
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    if (!state.isAnswered) {
+                        checkAnswer();
+                    } else {
+                        generateTask();
+                    }
+                }
+            });
+        };
+
+        /**
+         * Зміна режиму складності
+         */
+        function setMode(newMode) {
+            state.mode = newMode;
+            
+            // Оновлення стилів кнопок режимів
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-sky-500', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById(`btn-mode-${newMode}`);
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            activeBtn.classList.add('bg-sky-500', 'text-white', 'shadow-sm');
+
+            generateTask();
+        }
+
+        /**
+         * Генерація нового математичного завдання
+         */
+        function generateTask() {
+            state.taskCount++;
+            state.isAnswered = false;
+            state.hintUsed = false;
+
+            document.getElementById('task-number').textContent = state.taskCount;
+            
+            // Очищення інтерфейсу від попереднього завдання
+            const input = document.getElementById('user-answer');
+            input.value = '';
+            input.disabled = false;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+            input.focus();
+
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('visual-legend').classList.add('hidden');
+            document.getElementById('hint-btn-container').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+
+            // Вибір доступних розрядів для поточного режиму
+            const availablePlaces = PLACES.filter(p => p.level.includes(state.mode));
+            const place = availablePlaces[Math.floor(Math.random() * availablePlaces.length)];
+
+            let rawNumberStr = '';
+
+            if (state.mode === 'tricky') {
+                // Генерація випадків з дев'ятками (перехід через розряд, наприклад 9,96 -> 10,0 або 10)
+                rawNumberStr = generateTrickyNumber(place);
+            } else {
+                rawNumberStr = generateStandardNumber(place);
+            }
+
+            // Точне математичне заокруглення за допомогою BigInt/рядкових операцій щоб уникнути похибок float
+            const roundResult = computeExactRounding(rawNumberStr, place.shift);
+
+            state.currentTask = {
+                rawStr: rawNumberStr,
+                place: place,
+                expectedStr: roundResult.roundedStr,
+                commanderDigit: roundResult.commanderDigit,
+                isUp: roundResult.isUp,
+                targetIndex: roundResult.targetIndex,
+                commanderIndex: roundResult.commanderIndex
+            };
+
+            // Відображення умови
+            document.getElementById('target-place-name').textContent = place.name;
+            renderNumberDigits(false);
+        }
+
+        /**
+         * Генерація стандартного десяткового дробу відповідно до обраного розряду
+         */
+        function generateStandardNumber(place) {
+            // Кількість цифр до коми (від 1 до 3, або більше якщо заокруглюємо до сотень)
+            let intDigits = place.shift >= 2 ? 3 : (place.shift === 1 ? Math.floor(Math.random() * 2) + 2 : Math.floor(Math.random() * 2) + 1);
+            
+            // Кількість цифр після коми (має бути більшою за модуль від'ємного зсуву)
+            let minFracDigits = place.shift < 0 ? Math.abs(place.shift) + 1 : 1;
+            let fracDigits = minFracDigits + Math.floor(Math.random() * 2); // +0 або +1 зайва цифра
+
+            let intPart = '';
+            for (let i = 0; i < intDigits; i++) {
+                let d = (i === 0 && intDigits > 1) ? Math.floor(Math.random() * 9) + 1 : Math.floor(Math.random() * 10);
+                intPart += d;
+            }
+
+            let fracPart = '';
+            for (let i = 0; i < fracDigits; i++) {
+                // Остання цифра не повинна бути 0, щоб число виглядало природно
+                let d = (i === fracDigits - 1) ? Math.floor(Math.random() * 9) + 1 : Math.floor(Math.random() * 10);
+                fracPart += d;
+            }
+
+            return `${intPart},${fracPart}`;
+        }
+
+        /**
+         * Генерація «хитрих» прикладів із цифрами 9 (наприклад, 19,97 до десятих)
+         */
+        function generateTrickyNumber(place) {
+            const firstDigit = Math.floor(Math.random() * 8) + 1; // 1..8
+            const commander = Math.floor(Math.random() * 5) + 5; // 5..9 (щоб точно спрацювало збільшення)
+            const tail = Math.floor(Math.random() * 8) + 1;
+
+            if (place.shift === 0) {
+                // До одиниць: напр. 9,74 або 29,63
+                const prefix = Math.random() > 0.5 ? `${firstDigit}9` : '9';
+                return `${prefix},${commander}${tail}`;
+            } else if (place.shift === -1) {
+                // До десятих: напр. 4,96 або 9,98
+                const intPart = Math.random() > 0.5 ? '9' : `${firstDigit}`;
+                return `${intPart},9${commander}${tail}`;
+            } else {
+                // До сотих: напр. 3,497 або 5,996
+                const tenthDigit = Math.random() > 0.5 ? '9' : `${firstDigit}`;
+                return `${Math.floor(Math.random() * 9) + 1},${tenthDigit}9${commander}`;
+            }
+        }
+
+        /**
+         * Алгоритм точного заокруглення рядкового представлення числа з комою
+         */
+        function computeExactRounding(numStr, shift) {
+            let [intPart, fracPart = ''] = numStr.split(',');
+            
+            // Доповнюємо нулями зліва або справа при потребі для зручної індексації
+            let digits = (intPart + fracPart).split('').map(Number);
+            let commaPos = intPart.length; // позиція коми в масиві digits
+
+            // Індекс цільового розряду в масиві digits:
+            // Для одиниць (shift = 0) це commaPos - 1
+            // Для десятих (shift = -1) це commaPos
+            // Для десятків (shift = 1) це commaPos - 2
+            let targetIdx = commaPos - 1 - shift;
+            let commanderIdx = targetIdx + 1;
+
+            let commanderDigit = commanderIdx < digits.length ? digits[commanderIdx] : 0;
+            let isUp = commanderDigit >= 5;
+
+            // Копіюємо масив для обчислення результату
+            let resDigits = [...digits];
+
+            if (isUp) {
+                // Додаємо 1 до цільового розряду з урахуванням переносу (якщо там 9)
+                let carry = 1;
+                for (let i = targetIdx; i >= 0; i--) {
+                    let sum = resDigits[i] + carry;
+                    resDigits[i] = sum % 10;
+                    carry = Math.floor(sum / 10);
+                    if (carry === 0) break;
+                }
+                if (carry > 0) {
+                    resDigits.unshift(carry);
+                    commaPos++;
+                    targetIdx++;
+                }
+            }
+
+            // Формуємо фінальний рядок
+            let finalInt = '';
+            let finalFrac = '';
+
+            if (shift >= 0) {
+                // Заокруглення до цілого розряду (одиниці, десятки, сотні)
+                for (let i = 0; i < commaPos; i++) {
+                    if (i <= targetIdx) {
+                        finalInt += resDigits[i];
+                    } else {
+                        finalInt += '0'; // Замінюємо молодші цілі розряди нулями
+                    }
+                }
+                return {
+                    roundedStr: finalInt,
+                    commanderDigit,
+                    isUp,
+                    targetIndex: commaPos - 1 - shift, // індекс у вихідному рядку (без коми)
+                    commanderIndex: commaPos - shift
+                };
+            } else {
+                // Заокруглення до дробового розряду (десяті, соті, тисячні)
+                finalInt = resDigits.slice(0, commaPos).join('');
+                let neededFracLen = Math.abs(shift);
+                finalFrac = resDigits.slice(commaPos, commaPos + neededFracLen).join('');
+                return {
+                    roundedStr: `${finalInt},${finalFrac}`,
+                    commanderDigit,
+                    isUp,
+                    targetIndex: intPart.length - 1 - shift,
+                    commanderIndex: intPart.length - shift
+                };
+            }
+        }
+
+        /**
+         * Відмальовування цифр числа на екрані з можливістю підсвічування розрядів
+         */
+        function renderNumberDigits(showHighlights) {
+            const container = document.getElementById('number-display');
+            container.innerHTML = '';
+
+            const raw = state.currentTask.rawStr;
+            let digitCounter = 0; // лічильник тільки цифр (ігноруємо кому)
+
+            for (let i = 0; i < raw.length; i++) {
+                const char = raw[i];
+                const span = document.createElement('span');
+
+                if (char === ',') {
+                    span.textContent = ',';
+                    span.className = 'text-slate-400 px-0.5';
+                } else {
+                    span.textContent = char;
+                    span.className = 'digit-box px-2 py-1 rounded-xl ';
+
+                    if (showHighlights) {
+                        if (digitCounter === state.currentTask.targetIndex) {
+                            // Цільовий розряд (синій)
+                            span.className += 'bg-sky-200 text-sky-900 border-b-4 border-sky-600 scale-105 shadow-sm';
+                        } else if (digitCounter === state.currentTask.commanderIndex) {
+                            // Перша цифра після розряду (жовтий/помаранчевий)
+                            span.className += 'bg-amber-200 text-amber-900 border-b-4 border-amber-500';
+                        } else if (digitCounter > state.currentTask.commanderIndex) {
+                            // Інші відкинуті цифри (тьмяні)
+                            span.className += 'text-slate-300 line-through decoration-slate-300';
+                        } else {
+                            span.className += 'text-slate-700';
+                        }
+                    } else {
+                        span.className += 'text-slate-800';
+                    }
+                    digitCounter++;
+                }
+                container.appendChild(span);
+            }
+        }
+
+        /**
+         * Активація візуальної підказки (підсвічування розрядів)
+         */
+        function showHint() {
+            state.hintUsed = true;
+            renderNumberDigits(true);
+            document.getElementById('visual-legend').classList.remove('hidden');
+            document.getElementById('hint-btn-container').classList.add('hidden');
+            document.getElementById('user-answer').focus();
+        }
+
+        /**
+         * Вставка коми в поле вводу при натисканні кнопки
+         */
+        function insertComma() {
+            const input = document.getElementById('user-answer');
+            if (input.disabled) return;
+            input.value += ',';
+            input.focus();
+        }
+
+        /**
+         * Перевірка відповіді користувача
+         */
+        function checkAnswer() {
+            if (state.isAnswered) return;
+
+            const input = document.getElementById('user-answer');
+            let userRaw = input.value.trim().replace(/\s+/g, '');
+
+            // Якщо поле порожнє — м'яко підсвічуємо його
+            if (!userRaw) {
+                input.classList.add('border-amber-400', 'bg-amber-50');
+                setTimeout(() => input.classList.remove('border-amber-400', 'bg-amber-50'), 600);
+                input.focus();
+                return;
+            }
+
+            // Нормалізація введення: замінюємо крапку на кому
+            let normalizedUser = userRaw.replace('.', ',');
+            
+            // Перевірка на валідність числа
+            if (!/^\d+(,\d+)?$/.test(normalizedUser)) {
+                showCustomFeedback(false, 'Некоректний запис числа', 'Будь ласка, введіть лише цифри та, за потреби, одну кому.');
+                return;
+            }
+
+            state.isAnswered = true;
+            input.disabled = true;
+
+            // Показуємо візуальну підказку для закріплення матеріалу
+            renderNumberDigits(true);
+            document.getElementById('visual-legend').classList.remove('hidden');
+            document.getElementById('hint-btn-container').classList.add('hidden');
+            document.getElementById('submit-btn').classList.add('hidden');
+
+            const expected = state.currentTask.expectedStr;
+            
+            // Перевірка на точний збіг рядка (в 5 класі важливо зберігати значущий нуль у кінці дробової частини, наприклад 4,0)
+            const isExactMatch = (normalizedUser === expected);
+            
+            // Перевірка на числовий збіг без кінцевого нуля (наприклад, учень написав 4 замість 4,0)
+            const isNumericMatchOnly = !isExactMatch && (parseFloat(normalizedUser.replace(',', '.')) === parseFloat(expected.replace(',', '.')));
+
+            if (isExactMatch) {
+                state.score++;
+                state.streak++;
+                input.classList.add('border-emerald-500', 'bg-emerald-50');
+                
+                const praise = ['Чудово! 🌟', 'Так тримати! 🚀', 'Бездоганно! 🏆', 'Супер! Правильно! ✨'][Math.floor(Math.random() * 4)];
+                showCustomFeedback(true, praise, buildExplanationText(false));
+            } else if (isNumericMatchOnly) {
+                // Зараховуємо як правильне, але нагадуємо про збереження розряду
+                state.score++;
+                state.streak++;
+                input.classList.add('border-emerald-500', 'bg-emerald-50');
+                showCustomFeedback(true, 'Майже ідеально! 👍', `Числове значення правильне, але при заокругленні до <b>${state.currentTask.place.name}</b> прийнято залишати нуль у цьому розряді: <b>${expected}</b>.<br>${buildExplanationText(false)}`);
+            } else {
+                state.streak = 0;
+                input.classList.add('border-rose-500', 'bg-rose-50');
+                showCustomFeedback(false, `Правильна відповідь: ${expected}`, buildExplanationText(true));
+            }
+
+            updateStatsUI();
+        }
+
+        /**
+         * Формування детального покрокового пояснення для учня
+         */
+        function buildExplanationText(isMistake) {
+            const { rawStr, place, expectedStr, commanderDigit, isUp } = state.currentTask;
+            const actionText = isUp 
+                ? `оскільки ця цифра <b>${commanderDigit}</b> (вона ≥ 5), ми <b>збільшуємо</b> цифру розряду ${place.name} на 1.`
+                : `оскільки ця цифра <b>${commanderDigit}</b> (вона < 5), цифра розряду ${place.name} <b>залишається без змін</b>.`;
+
+            return `У числі <b>${rawStr}</b> перша цифра після розряду <b>${place.name}</b> — це <b>${commanderDigit}</b>. За правилом, ${actionText} Отже, <b>${rawStr} ≈ ${expectedStr}</b>.`;
+        }
+
+        /**
+         * Відображення картки зворотного зв'язку
+         */
+        function showCustomFeedback(isSuccess, title, htmlText) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isSuccess) {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                icon.textContent = '🎉';
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                icon.textContent = '🤔';
+            }
+
+            titleEl.textContent = title;
+            expEl.innerHTML = htmlText;
+
+            // Фокус на кнопку "Наступне завдання" для швидкої роботи з клавіатури
+            setTimeout(() => document.getElementById('next-btn').focus(), 50);
+        }
+
+        /**
+         * Оновлення лічильників у шапці
+         */
+        function updateStatsUI() {
+            document.getElementById('score-counter').textContent = state.score;
+            document.getElementById('total-counter').textContent = state.taskCount;
+            document.getElementById('streak-counter').textContent = state.streak;
+        }
+
+        /**
+         * Відкриття / закриття модального вікна з правилами
+         */
+        function toggleRulesModal() {
+            const modal = document.getElementById('rules-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+    </script>
+</body>
+</html>
